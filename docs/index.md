@@ -12,12 +12,11 @@ The core owns the arithmetic and checks that its operands are finite numbers. Th
 4. [Use the core from the terminal](cli/04-cli.md).
 5. [Call the core over HTTP](api/05-api.md).
 6. [Use the core in a browser](web/06-web.md).
+7. [Install TinyCalc and use it offline](web/07-pwa.md).
 
-## Where the project is going
+## How the interfaces fit together
 
 - **CLI:** A terminal command calls the core directly, with no server required.
 - **HTTP API:** A server calls the same core. A separate terminal tool such as curl can send requests to it.
 - **Web GUI:** A browser form imports the core directly. Addition and subtraction do not need a network request.
-- **Progressive Web App (PWA):** The same web GUI will become installable and work offline once its assets are cached.
-
-The core, CLI, HTTP API, and web GUI are implemented. PWA support is planned.
+- **Progressive Web App (PWA):** The same web GUI is installable and works offline once its assets are cached.

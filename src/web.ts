@@ -26,3 +26,9 @@ form.addEventListener('submit', (event) => {
     ? 'Result: ' + result
     : 'Result is outside the finite number range.';
 });
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch((error: unknown) => {
+    console.warn('Offline support could not be enabled.', error);
+  });
+}

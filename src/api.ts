@@ -13,6 +13,10 @@ const webAssets = new Map([
   ['/', { file: new URL('../web/index.html', import.meta.url), contentType: 'text/html; charset=utf-8' }],
   ['/web.js', { file: new URL('./web.js', import.meta.url), contentType: 'text/javascript; charset=utf-8' }],
   ['/core.js', { file: new URL('./core.js', import.meta.url), contentType: 'text/javascript; charset=utf-8' }],
+  ['/manifest.webmanifest', { file: new URL('../web/manifest.webmanifest', import.meta.url), contentType: 'application/manifest+json' }],
+  ['/sw.js', { file: new URL('../web/sw.js', import.meta.url), contentType: 'text/javascript; charset=utf-8' }],
+  ['/icon-192.png', { file: new URL('../web/icon-192.png', import.meta.url), contentType: 'image/png' }],
+  ['/icon-512.png', { file: new URL('../web/icon-512.png', import.meta.url), contentType: 'image/png' }],
 ]);
 
 function sendJson(

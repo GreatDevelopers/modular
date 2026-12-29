@@ -12,6 +12,6 @@ Open http://127.0.0.1:3000/ in your browser. If that port is in use, run `PORT=3
 
 Enter **10** and **2.5**. Click **Subtract** to see **7.5**, or **Add** to see **12.5**.
 
-The server delivers the HTML and compiled JavaScript. The browser imports the arithmetic module and calculates locally without calling the HTTP API. Use the browser's Network panel to confirm that clicking either button sends no request. The page does not yet cache its files for offline reloads; that is the PWA lesson.
+The server delivers the HTML and compiled JavaScript. The browser imports the arithmetic module and calculates locally without calling the HTTP API. Use the browser's Network panel to confirm that clicking either button sends no request. Next, [learn how the PWA caches those files for offline reloads](07-pwa.md).
 
 [Previous: Call the core over HTTP](../api/05-api.md) · [Tutorial index](../index.md)
