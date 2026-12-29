@@ -1,9 +1,10 @@
 import { Buffer } from 'node:buffer';
 import { createServer, type ServerResponse } from 'node:http';
+import process from 'node:process';
 import { add, subtract } from './core.js';
 
 const host = '127.0.0.1';
-const port = 3000;
+const port = Number(process.env.PORT || '3000');
 const maxBodyBytes = 4096;
 
 function sendJson(
@@ -15,15 +16,57 @@ function sendJson(
   response.end(JSON.stringify(body));
 }
 
+function calculate(response: ServerResponse, op: unknown, a: unknown, b: unknown): void {
+  if (op !== 'add' && op !== 'subtract') {
+    sendJson(response, 400, { error: 'Operation must be add or subtract.' });
+    return;
+  }
+
+  if (typeof a !== 'number' || typeof b !== 'number' ||
+      !Number.isFinite(a) || !Number.isFinite(b)) {
+    sendJson(response, 400, { error: 'Both operands must be finite numbers.' });
+    return;
+  }
+
+  const result = op === 'add' ? add(a, b) : subtract(a, b);
+  if (!Number.isFinite(result)) {
+    sendJson(response, 422, { error: 'Result is outside the finite number range.' });
+    return;
+  }
+
+  sendJson(response, 200, { result });
+}
+
 const server = createServer(async (request, response) => {
-  if (request.url !== '/calculate') {
+  const target = request.url ?? '';
+  const [path] = target.split('?', 1);
+  if (path !== '/calculate') {
     sendJson(response, 404, { error: 'Route not found.' });
     return;
   }
 
+  if (request.method === 'GET') {
+    const query = new URLSearchParams(target.slice(path.length));
+    const [op] = query.getAll('op');
+    const [a] = query.getAll('a');
+    const [b] = query.getAll('b');
+
+    if (op === undefined || a === undefined || b === undefined ||
+        query.getAll('op').length !== 1 || query.getAll('a').length !== 1 ||
+        query.getAll('b').length !== 1) {
+      sendJson(response, 400, { error: 'Provide op, a, and b once each.' });
+      return;
+    }
+
+    // An empty query parameter is not a numeric zero.
+    calculate(response, op, a.trim() === '' ? NaN : Number(a), b.trim() === '' ? NaN : Number(b));
+    return;
+  }
+
+
   if (request.method !== 'POST') {
-    response.setHeader('Allow', 'POST');
-    sendJson(response, 405, { error: 'Use POST /calculate.' });
+    response.setHeader('Allow', 'GET, POST');
+    sendJson(response, 405, { error: 'Use GET or POST /calculate.' });
     return;
   }
 
@@ -55,28 +98,10 @@ const server = createServer(async (request, response) => {
     return;
   }
 
-  const { op, a, b } = payload;
-  if (op !== 'add' && op !== 'subtract') {
-    sendJson(response, 400, { error: 'Operation must be add or subtract.' });
-    return;
-  }
-
-  if (typeof a !== 'number' || typeof b !== 'number' ||
-      !Number.isFinite(a) || !Number.isFinite(b)) {
-    sendJson(response, 400, { error: 'Both operands must be finite JSON numbers.' });
-    return;
-  }
-
-  const result = op === 'add' ? add(a, b) : subtract(a, b);
-  if (!Number.isFinite(result)) {
-    sendJson(response, 422, { error: 'Result is outside the finite number range.' });
-    return;
-  }
-
-  sendJson(response, 200, { result });
+  calculate(response, payload.op, payload.a, payload.b);
 });
 
 server.listen(port, host, () => {
-  console.log('TinyCalc API listening on http://127.0.0.1:3000');
+  console.log('TinyCalc API listening on http://%s:%d', host, port);
 });
 
