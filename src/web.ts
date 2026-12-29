@@ -1,34 +1,133 @@
-import { add, subtract } from './core.js';
+import type { Operation, OperationInfo, Value } from '../core/operations.mjs';
 
 const form = document.querySelector<HTMLFormElement>('#calculator');
-const first = document.querySelector<HTMLInputElement>('#first');
-const second = document.querySelector<HTMLInputElement>('#second');
+const select = document.querySelector<HTMLSelectElement>('#operation');
+const fields = document.querySelector<HTMLElement>('#arguments');
+const help = document.querySelector<HTMLElement>('#operation-help');
 const output = document.querySelector<HTMLOutputElement>('#result');
+const update = document.querySelector<HTMLButtonElement>('#update');
 
-if (!form || !first || !second || !output) {
+if (!form || !select || !fields || !help || !output || !update) {
   throw new Error('Calculator form is incomplete.');
 }
 
-form.addEventListener('submit', (event) => {
-  // Prevent navigation: the shared core runs in the browser.
-  event.preventDefault();
+const apiMode = new URLSearchParams(location.search).get('mode') === 'api';
+const mode = document.querySelector<HTMLElement>('#mode');
+if (mode) mode.textContent = apiMode ? 'API mode' : 'Local mode';
 
-  const a = first.valueAsNumber;
-  const b = second.valueAsNumber;
-  if (!Number.isFinite(a) || !Number.isFinite(b)) {
-    output.textContent = 'Enter two finite numbers.';
-    return;
+async function initialize(
+  form: HTMLFormElement, select: HTMLSelectElement, fields: HTMLElement,
+  help: HTMLElement, output: HTMLOutputElement,
+): Promise<void> {
+  // This URL is identical in the browser and in the offline cache.
+  const coreUrl = '/core/operations.mjs';
+  const core = apiMode ? undefined : await import(coreUrl) as typeof import('../core/operations.mjs');
+  let catalog: OperationInfo[];
+  if (core) {
+    catalog = core.operations;
+  } else {
+    const response = await fetch('/operations');
+    if (!response.ok) throw new Error('Could not load the operation list.');
+    catalog = await response.json() as OperationInfo[];
   }
 
-  const operation = event.submitter instanceof HTMLButtonElement ? event.submitter.value : 'add';
-  const result = operation === 'subtract' ? subtract(a, b) : add(a, b);
-  output.textContent = Number.isFinite(result)
-    ? 'Result: ' + result
-    : 'Result is outside the finite number range.';
+  if (catalog.length === 0) throw new Error('No operations are available.');
+  for (const operation of catalog) select.add(new Option(operation.label, operation.id));
+
+  function renderInputs() {
+    const operation = catalog.find(({ id }) => id === select.value);
+    if (!operation) return;
+    fields.replaceChildren();
+    help.textContent = operation.description + ' Example: ' +
+      operation.example.map((value) => JSON.stringify(value)).join(', ');
+    for (const input of operation.inputs) {
+      const label = document.createElement('label');
+      label.textContent = input.name;
+      const field = document.createElement('input');
+      field.required = true;
+      field.type = input.kind === 'number' ? 'number' : 'text';
+      if (input.kind === 'number') field.step = 'any';
+      else field.placeholder = '[1, 2]';
+      label.append(field);
+      fields.append(label);
+    }
+    output.textContent = '';
+  }
+
+  select.addEventListener('change', renderInputs);
+  renderInputs();
+  form.hidden = false;
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (select.disabled) return;
+    const operation = catalog.find(({ id }) => id === select.value);
+    if (!operation) return;
+    select.disabled = true;
+    try {
+      const args = Array.from(fields.querySelectorAll('input'), (field) => {
+        if (field.type === 'number') return field.valueAsNumber;
+        try {
+          return JSON.parse(field.value) as unknown;
+        } catch {
+          throw new Error('Enter vectors as JSON arrays, for example [1, 2].');
+        }
+      });
+      let outcome: { error: string } | { result: Value };
+      if (core) {
+        outcome = core.evaluate(operation as Operation, args);
+      } else {
+        const response = await fetch('/calculate', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ op: operation.id, args }),
+        });
+        outcome = await response.json() as typeof outcome;
+      }
+      output.textContent = 'error' in outcome
+        ? outcome.error + ' ' + help.textContent
+        : 'Result: ' + JSON.stringify(outcome.result);
+    } catch (error) {
+      output.textContent = (error instanceof Error ? error.message : 'Calculation failed.') +
+        ' ' + help.textContent;
+    } finally {
+      select.disabled = false;
+    }
+  });
+}
+
+initialize(form, select, fields, help, output).catch(() => {
+  output.textContent = apiMode
+    ? 'Could not load operations. Check the API connection and reload.'
+    : 'Could not load the calculator.';
 });
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js').catch((error: unknown) => {
-    console.warn('Offline support could not be enabled.', error);
+  const updateButton = update;
+  const workers = navigator.serviceWorker;
+  const hadController = Boolean(workers.controller);
+  workers.addEventListener('controllerchange', () => {
+    if (hadController) location.reload();
   });
+  workers.register('/sw.js').then((registration) => {
+    function showUpdate() {
+      updateButton.hidden = false;
+      updateButton.onclick = () => registration.waiting?.postMessage('activate-update');
+    }
+
+    if (registration.waiting) showUpdate();
+    registration.addEventListener('updatefound', () => {
+      const worker = registration.installing;
+      worker?.addEventListener('statechange', () => {
+        if (worker.state === 'installed' && workers.controller) showUpdate();
+      });
+    });
+
+    function checkForUpdates() {
+      if (navigator.onLine) void registration.update().catch(() => {});
+    }
+
+    window.addEventListener('online', checkForUpdates);
+    window.addEventListener('focus', checkForUpdates);
+    window.setInterval(checkForUpdates, 60_000);
+  }).catch((error: unknown) => console.warn('Offline support could not be enabled.', error));
 }

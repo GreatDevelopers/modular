@@ -1,6 +1,6 @@
 # 2. Build the arithmetic core
 
-Create [src/core.ts](../../src/core.ts) if it does not already exist:
+This is the first version of the core. If following the tutorial from scratch, start with the code below. In the finished project, [src/core.ts](../../src/core.ts) re-exports these functions from the [runtime registry](../../core/operations.mjs), introduced in [lesson 8](08-registry.md).
 
 ~~~typescript
 /** Adds two finite numbers. */

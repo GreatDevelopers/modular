@@ -13,6 +13,7 @@ The core owns the arithmetic and checks that its operands are finite numbers. Th
 5. [Call the core over HTTP](api/05-api.md).
 6. [Use the core in a browser](web/06-web.md).
 7. [Install TinyCalc and use it offline](web/07-pwa.md).
+8. [Add operations without rebuilding](core/08-registry.md).
 
 ## How the interfaces fit together
 

@@ -14,6 +14,6 @@ node dist/cli.js subtract -2 7
 
 The three commands print 9, 5, and -9. Try `node dist/cli.js --help` for usage, or `node dist/cli.js add hello 2` to see an input error. Invalid commands and operands exit with a nonzero status.
 
-The CLI imports the core using `./core.js` because that is the file Node will load after compilation. The CLI handles arguments and output; the core still owns the arithmetic.
+The CLI imports the runtime registry from the core. See [adding operations without rebuilding](../core/08-registry.md) for the extension workflow. The CLI handles arguments and output; the core still owns the arithmetic.
 
 [Previous: Compile and test the core](../core/03-verify.md) · [Tutorial index](../index.md)

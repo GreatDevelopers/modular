@@ -1,28 +1,57 @@
 import process from 'node:process';
-import { add, subtract } from './core.js';
+import { evaluate, operations, type OperationInfo } from '../core/operations.mjs';
 
-const usage = 'Usage: node dist/cli.js <add|subtract> <a> <b>';
-const args = process.argv.slice(2);
-const [operation, first, second] = args;
+const command = 'node dist/cli.js';
+const [name, ...values] = process.argv.slice(2);
 
-if (args.length === 1 && (operation === '--help' || operation === '-h')) {
-  console.log(usage);
-} else if (
-  args.length !== 3 ||
-  (operation !== 'add' && operation !== 'subtract') ||
-  first === undefined || second === undefined
-) {
-  console.error(usage);
+function help(operation?: OperationInfo): string {
+  if (!operation) {
+    return 'Usage: ' + command + ' <operation> <arguments...>\n' +
+      'Operations: ' + operations.map(({ id }) => id).join(', ') + '\n' +
+      'For details: ' + command + ' help <operation>';
+  }
+
+  const inputs = operation.inputs.map(({ name, kind }) => '<' + name + ': ' + kind + '>').join(' ');
+  const example = operation.example.map((value) =>
+    Array.isArray(value) ? "'" + JSON.stringify(value) + "'" : String(value)).join(' ');
+  return operation.label + ': ' + operation.description + '\n' +
+    'Usage: ' + command + ' ' + operation.id + ' ' + inputs + '\n' +
+    'Example: ' + command + ' ' + operation.id + ' ' + example;
+}
+
+function fail(message: string, operation?: OperationInfo): void {
+  console.error(message + '\n' + help(operation));
   process.exitCode = 1;
-} else {
-  // Blank arguments are not numbers, even though Number('') returns zero.
-  const a = first.trim() === '' ? NaN : Number(first);
-  const b = second.trim() === '' ? NaN : Number(second);
+}
 
-  if (!Number.isFinite(a) || !Number.isFinite(b)) {
-    console.error('Both operands must be finite numbers.');
-    process.exitCode = 1;
+if (name === undefined || name === 'help' || name === '--help' || name === '-h') {
+  const [topic] = values;
+  const operation = operations.find(({ id }) => id === topic);
+  if (values.length > 1 || (topic !== undefined && !operation)) {
+    fail('Expected help or help <known operation>.');
   } else {
-    console.log(operation === 'add' ? add(a, b) : subtract(a, b));
+    console.log(help(operation));
+  }
+} else {
+  const operation = operations.find(({ id }) => id === name);
+  if (!operation) {
+    fail('Unknown operation: ' + name);
+  } else {
+    const args = values.map((value, index) => {
+      if (operation.inputs[index]?.kind !== 'vector') {
+        return value.trim() === '' ? NaN : Number(value);
+      }
+      try {
+        return JSON.parse(value) as unknown;
+      } catch {
+        return undefined;
+      }
+    });
+    const outcome = evaluate(operation, args);
+    if ('error' in outcome) {
+      fail(outcome.error, operation);
+    } else {
+      console.log(JSON.stringify(outcome.result));
+    }
   }
 }

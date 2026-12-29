@@ -34,6 +34,8 @@ The response is `{"result":5}`. Change `op` to `add` to get `{"result":9}`. Use 
 
 For POST, send two JSON numbers, not quoted strings. Invalid inputs return `400`; an unknown route returns `404`; using the wrong method on the endpoint returns `405`. The server also rejects bodies larger than 4 KiB and results that cannot be represented as finite numbers in JSON.
 
+For the live operation catalog and the generalized argument array, see [adding operations without rebuilding](../core/08-registry.md).
+
 Stop the server with **Ctrl+C**. Notice the boundary: HTTP parsing and status codes belong to the API; addition and subtraction stay in the core.
 
 [Previous: Use the core from the terminal](../cli/04-cli.md) · [Tutorial index](../index.md)

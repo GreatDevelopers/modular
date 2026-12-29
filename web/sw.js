@@ -1,12 +1,21 @@
 const cachePrefix = 'tinycalc-';
-const cacheName = cachePrefix + 'v2';
-const appFiles = ['/', '/web.js', '/style/tinyCalc.css', '/core.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
+const registryIntegrity = '__REGISTRY_INTEGRITY__';
+const registryPath = '/core/operations.mjs';
+const cacheName = cachePrefix + 'v3-' + registryIntegrity;
+const appFiles = ['/', '/web.js', '/style/tinyCalc.css', registryPath, '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
-    await cache.addAll(appFiles.map((path) => new Request(path, { cache: 'reload' })));
+    await cache.addAll(appFiles.map((path) => new Request(path, {
+      cache: 'reload',
+      integrity: path === registryPath ? registryIntegrity : '',
+    })));
   })());
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data === 'activate-update') event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener('activate', (event) => {

@@ -12,15 +12,18 @@
 <body>
   <main>
     <h1>TinyCalc</h1>
-    <form id="calculator">
-      <label>First number <input id="first" type="number" step="any" required></label>
-      <label>Second number <input id="second" type="number" step="any" required></label>
-      <div class="actions">
-        <button type="submit" value="add">Add</button>
-        <button type="submit" value="subtract">Subtract</button>
-      </div>
+    <nav aria-label="Calculator mode">
+      <a href="/">Local calculator</a> · <a href="/?mode=api">API calculator</a>
+    </nav>
+    <p id="mode"></p>
+    <button type="button" id="update" hidden>Update available — reload app</button>
+    <form id="calculator" hidden novalidate>
+      <label>Operation <select id="operation" aria-describedby="operation-help"></select></label>
+      <p id="operation-help"></p>
+      <div id="arguments"></div>
+      <div class="actions"><button type="submit">Calculate</button></div>
     </form>
-    <output id="result" for="first second" aria-live="polite"></output>
+    <output id="result" aria-live="polite"></output>
   </main>
 </body>
 </html>
