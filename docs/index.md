@@ -10,12 +10,13 @@ The core owns the arithmetic and checks that its operands are finite numbers. Th
 2. [Build the arithmetic core](core/02-implement.md).
 3. [Compile and test the core in Ubuntu](core/03-verify.md).
 4. [Use the core from the terminal](cli/04-cli.md).
+5. [Call the core over HTTP](api/05-api.md).
 
 ## Where the project is going
 
 - **CLI:** A terminal command calls the core directly, with no server required.
-- **HTTP API:** A server will call the same core. A separate terminal tool such as curl can send requests to it.
+- **HTTP API:** A server calls the same core. A separate terminal tool such as curl can send requests to it.
 - **Web GUI:** A browser form will import the core directly. Addition and subtraction do not need a network request.
 - **Progressive Web App (PWA):** The same web GUI will become installable and work offline once its assets are cached.
 
-The core and CLI are implemented. The API, web GUI, and PWA are planned.
+The core, CLI, and HTTP API are implemented. The web GUI and PWA are planned.
