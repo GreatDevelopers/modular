@@ -10,6 +10,7 @@ const maxBodyBytes = 4096;
 
 // Serve only the files the browser needs, not the whole project directory.
 const webAssets = new Map([
+  ['/style/tinyCalc.css', { file: new URL('../web/style/tinyCalc.css', import.meta.url), contentType: 'text/css; charset=utf-8' }],
   ['/', { file: new URL('../web/index.html', import.meta.url), contentType: 'text/html; charset=utf-8' }],
   ['/web.js', { file: new URL('./web.js', import.meta.url), contentType: 'text/javascript; charset=utf-8' }],
   ['/core.js', { file: new URL('./core.js', import.meta.url), contentType: 'text/javascript; charset=utf-8' }],

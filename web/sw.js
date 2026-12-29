@@ -1,6 +1,6 @@
 const cachePrefix = 'tinycalc-';
-const cacheName = cachePrefix + 'v1';
-const appFiles = ['/', '/web.js', '/core.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
+const cacheName = cachePrefix + 'v2';
+const appFiles = ['/', '/web.js', '/style/tinyCalc.css', '/core.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
