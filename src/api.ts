@@ -1,4 +1,5 @@
 import { Buffer } from 'node:buffer';
+import { readFile } from 'node:fs/promises';
 import { createServer, type ServerResponse } from 'node:http';
 import process from 'node:process';
 import { add, subtract } from './core.js';
@@ -6,6 +7,13 @@ import { add, subtract } from './core.js';
 const host = '127.0.0.1';
 const port = Number(process.env.PORT || '3000');
 const maxBodyBytes = 4096;
+
+// Serve only the files the browser needs, not the whole project directory.
+const webAssets = new Map([
+  ['/', { file: new URL('../web/index.html', import.meta.url), contentType: 'text/html; charset=utf-8' }],
+  ['/web.js', { file: new URL('./web.js', import.meta.url), contentType: 'text/javascript; charset=utf-8' }],
+  ['/core.js', { file: new URL('./core.js', import.meta.url), contentType: 'text/javascript; charset=utf-8' }],
+]);
 
 function sendJson(
   response: ServerResponse,
@@ -40,6 +48,18 @@ function calculate(response: ServerResponse, op: unknown, a: unknown, b: unknown
 const server = createServer(async (request, response) => {
   const target = request.url ?? '';
   const [path] = target.split('?', 1);
+  const asset = path === undefined ? undefined : webAssets.get(path);
+  if (request.method === 'GET' && asset) {
+    try {
+      const content = await readFile(asset.file);
+      response.writeHead(200, { 'Content-Type': asset.contentType });
+      response.end(content);
+    } catch {
+      sendJson(response, 500, { error: 'Could not load the web app. Run npx tsc and try again.' });
+    }
+    return;
+  }
+
   if (path !== '/calculate') {
     sendJson(response, 404, { error: 'Route not found.' });
     return;
