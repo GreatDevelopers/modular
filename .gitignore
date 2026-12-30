@@ -2,3 +2,5 @@
 /dist/
 *.tsbuildinfo
 *~
+/.build/
+/src/core/catalog.generated.ts

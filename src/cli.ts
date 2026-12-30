@@ -1,5 +1,7 @@
 import process from 'node:process';
-import { evaluate, operations, type OperationInfo } from '../core/operations.mjs';
+import { operations } from './core/catalog.generated.js';
+import type { OperationInfo } from './core/contract.js';
+import { evaluate } from './core/evaluate.js';
 
 const command = 'node dist/cli.js';
 const [name, ...values] = process.argv.slice(2);

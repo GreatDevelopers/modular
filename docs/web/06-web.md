@@ -5,7 +5,7 @@ The [web page](../../web/index.html) builds its inputs and operation list from t
 From the project directory in Ubuntu:
 
 ~~~bash
-npx tsc && node dist/api.js
+npm run build && node dist/api.js
 ~~~
 
 Open http://127.0.0.1:3000/ in your browser. If that port is in use, run `PORT=3001 node dist/api.js` after compiling and open http://127.0.0.1:3001/ instead.

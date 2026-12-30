@@ -1,16 +1,18 @@
+export {};
+
+declare const self: ServiceWorkerGlobalScope;
+declare const buildVersion: string;
+declare const precache: Record<string, string>;
+
 const cachePrefix = 'tinycalc-';
-const registryIntegrity = '__REGISTRY_INTEGRITY__';
-const registryPath = '/core/operations.mjs';
-const cacheName = cachePrefix + 'v3-' + registryIntegrity;
-const appFiles = ['/', '/web.js', '/style/tinyCalc.css', registryPath, '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
+const cacheName = cachePrefix + buildVersion;
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
-    await cache.addAll(appFiles.map((path) => new Request(path, {
-      cache: 'reload',
-      integrity: path === registryPath ? registryIntegrity : '',
-    })));
+    // Verify every response belongs to this build before making it available offline.
+    await cache.addAll(Object.entries(precache).map(([path, integrity]) =>
+      new Request(path, { cache: 'reload', integrity })));
   })());
 });
 
@@ -31,11 +33,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
-  // Only the app shell is cached; HTTP API requests still go to the server.
   if (request.method !== 'GET' || url.origin !== self.location.origin ||
-      !appFiles.includes(url.pathname)) {
-    return;
-  }
+      !Object.hasOwn(precache, url.pathname)) return;
 
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);

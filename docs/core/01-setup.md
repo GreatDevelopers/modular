@@ -8,7 +8,7 @@ node -v
 which node
 ~~~
 
-If the project files already exist, run **npm ci** to install the dependencies from the checked-in lockfile, then continue to the next lesson. If you are recreating the project in an empty directory, run these commands from that directory instead:
+If the project files already exist, run **npm ci** to install the dependencies from the checked-in lockfile, then run `npm run build` and continue to the next lesson. The build discovers operation source files before invoking TypeScript. If you are recreating the project in an empty directory, run these commands from that directory instead:
 
 ~~~bash
 mkdir -p src

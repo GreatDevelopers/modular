@@ -1,4 +1,4 @@
-import type { Operation, OperationInfo, Value } from '../core/operations.mjs';
+import type { Operation, OperationInfo, Value } from './core/contract.js';
 
 const form = document.querySelector<HTMLFormElement>('#calculator');
 const select = document.querySelector<HTMLSelectElement>('#operation');
@@ -19,12 +19,14 @@ async function initialize(
   form: HTMLFormElement, select: HTMLSelectElement, fields: HTMLElement,
   help: HTMLElement, output: HTMLOutputElement,
 ): Promise<void> {
-  // This URL is identical in the browser and in the offline cache.
-  const coreUrl = '/core/operations.mjs';
-  const core = apiMode ? undefined : await import(coreUrl) as typeof import('../core/operations.mjs');
-  let catalog: OperationInfo[];
-  if (core) {
-    catalog = core.operations;
+  // API mode never downloads the browser's operation modules.
+  const local = apiMode ? undefined : {
+    catalog: (await import('./core/catalog.generated.js')).operations,
+    evaluate: (await import('./core/evaluate.js')).evaluate,
+  };
+  let catalog: readonly OperationInfo[];
+  if (local) {
+    catalog = local.catalog;
   } else {
     const response = await fetch('/operations');
     if (!response.ok) throw new Error('Could not load the operation list.');
@@ -74,8 +76,8 @@ async function initialize(
         }
       });
       let outcome: { error: string } | { result: Value };
-      if (core) {
-        outcome = core.evaluate(operation as Operation, args);
+      if (local) {
+        outcome = local.evaluate(operation as Operation, args);
       } else {
         const response = await fetch('/calculate', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -108,7 +110,7 @@ if ('serviceWorker' in navigator) {
   workers.addEventListener('controllerchange', () => {
     if (hadController) location.reload();
   });
-  workers.register('/sw.js').then((registration) => {
+  workers.register('/sw.js', { type: 'module' }).then((registration) => {
     function showUpdate() {
       updateButton.hidden = false;
       updateButton.onclick = () => registration.waiting?.postMessage('activate-update');

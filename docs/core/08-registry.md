@@ -1,49 +1,46 @@
-# 8. Add operations without rebuilding
+# 8. Add one operation file, then rebuild
 
-In the first version, the CLI, API, and web page each listed Add and Subtract. Now they discover the public operations in [the runtime registry](../../core/operations.mjs). Build the TypeScript interfaces once with `npx tsc`; edits to the registry do not need another build.
+The first implementation kept separate operation lists in the CLI, API, and web GUI. The next iteration moved those lists into a shared JavaScript registry loaded at runtime. That avoided rebuilds, but updating a single file dynamically and maintaining separate type declarations made the example harder to extend cleanly.
 
-## Try the same operation in different interfaces
+This version discovers TypeScript operations at **build time**. The [builder](../../scripts/build.ts) finds operation files, generates ordinary imports in a stable order, and checks operation IDs, metadata, and examples. The CLI, API, and browser all use that generated catalog. The former compatibility shim and handwritten JavaScript registry and declarations have been removed; you do not need to delete anything manually.
 
-~~~bash
-node dist/cli.js help
-node dist/cli.js help divide
-node dist/cli.js divide 10 2.5
-node dist/cli.js divide 10 0
-node dist/cli.js dot '[1,2]' '[3,4]'
-~~~
+## Project layout
 
-Division returns **4**, division by zero prints an error with help, and the dot product returns **11**.
+- [Core source](../../src/core/): the common contract, evaluator, and one file per operation. The build writes an ignored catalog here for TypeScript to compile.
+- [Interfaces](../../src/): CLI, API, browser, and service-worker TypeScript.
+- [Web assets](../../web/): HTML, CSS, icons, and the installation manifest.
+- [Build script](../../scripts/build.ts): discovers operations and generates a fresh release in `dist/`, including the versioned offline asset list. Build output is not committed.
 
-With `node dist/api.js` running, open:
+We author `.ts` files. The build emits `.js` modules for Node and the browser. A `.mjs` file is explicitly a JavaScript ES module; the old `.d.mts` file described its types without implementing anything. The TypeScript source now carries those types.
 
-- [Local calculator](http://127.0.0.1:3000/): the browser runs the runtime core and can work offline.
-- [API calculator](http://127.0.0.1:3000/?mode=api): the browser fetches the operation list and sends calculations to the server. Reload the page to refresh the list.
-- [Operation catalog](http://127.0.0.1:3000/operations): JSON descriptions without the operation implementations.
+## Add an operation
 
-The existing numeric GET and POST formats are still accepted. For an operation with vectors or a different argument count, send an `args` array:
+Create `src/core/operations/double.ts`:
 
-~~~bash
-curl -sS http://127.0.0.1:3000/calculate \
-  -H 'Content-Type: application/json' \
-  --data '{"op":"dot","args":[[1,2],[3,4]]}'
-~~~
+~~~typescript
+import { defineOperation } from '../contract.js';
 
-You can also pass a URL-encoded JSON array as `args` on GET. Unknown operations return the catalog; known operations with invalid input return the error and that operation's help.
-
-## Add a new operation in the core only
-
-Add this entry inside the exported `operations` array in [the registry](../../core/operations.mjs):
-
-~~~javascript
-{
-  id: 'double', label: 'Double', description: 'Multiplies one number by two.',
+export default defineOperation({
+  id: 'double',
+  label: 'Double',
+  description: 'Multiplies one number by two.',
   inputs: [{ name: 'value', kind: 'number' }],
-  output: 'number', example: [3], run: (value) => value * 2,
-},
+  output: 'number',
+  example: [3],
+  run: (value) => value * 2,
+});
 ~~~
 
-Use a unique ID. Each entry describes its arguments and result as either a finite number or a vector (an array of finite numbers). The core checks the declared shapes. To reject a calculation for an operation-specific reason, throw a `RangeError` with a useful message. Keep this module trusted and browser-compatible: everything you register is public, and the API loads it as a standalone module.
+Use a unique ID and declare each input and the output as a finite number or a vector of finite numbers. Use an example that succeeds. If an operation has its own restriction, throw a `RangeError` with a useful message, like [division](../../src/core/operations/divide.ts) does for a zero divisor. Keep these modules browser-compatible and put reusable dependencies inside the core. Everything registered here is public.
 
-After saving, run `node dist/cli.js double 3` or send a POST body of `{"op":"double","args":[3]}` to the already-running API. Both return **6**, without rebuilding or restarting. Reload the API web GUI to see **Double**. An existing offline PWA keeps its current snapshot until it goes online, caches the new version, and offers **Update available**. Click that button to reload and use the new core.
+## Verify discovery and removal
+
+1. Run `npm run build`, then `node dist/cli.js help double` and `node dist/cli.js double 3`. The result is **6**.
+2. Start or restart the server with `node dist/api.js`. Check [the API catalog](http://127.0.0.1:3000/operations) for **Double**. The API accepts `{"op":"double","args":[3]}` in a POST.
+3. Open the [local GUI](http://127.0.0.1:3000/) and the [API GUI](http://127.0.0.1:3000/?mode=api). Select **Double**, enter **3**, and calculate. The API GUI reads the server catalog; the local GUI uses the browser's copy of the compiled core.
+4. In an existing PWA, go online and accept **Update available** when it appears. Verify the operation also works after going offline.
+5. Remove only the example operation file, rebuild, and restart the server. Check that it disappears from CLI help, the API catalog, and both GUI modes after refreshing or accepting the update.
+
+No other source file changes when an operation is added or removed. The build is necessary: it creates the new catalog and a complete release, and an already-running API serves the release it started with.
 
 [Previous: Install TinyCalc and use it offline](../web/07-pwa.md) · [Tutorial index](../index.md)

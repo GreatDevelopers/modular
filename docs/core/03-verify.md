@@ -1,26 +1,32 @@
 # 3. Compile and test the core
 
-From the project directory, compile the TypeScript and run assertions against the generated ES module. The `&&` prevents tests from running against an old build if compilation fails.
+From the project directory, build the TypeScript and test the compiled evaluator directly. No server, terminal adapter, or browser is needed.
 
 ~~~bash
 cd ~/GitHub/modular
-npx tsc && node --input-type=module <<'JS'
+npm run build && node --input-type=module <<'JS'
 import assert from 'node:assert/strict';
-import { add, subtract } from './dist/core.js';
+import { operations } from './dist/core/catalog.generated.js';
+import { evaluate } from './dist/core/evaluate.js';
 
-assert.equal(add(7, 2), 9);
-assert.equal(add(-1.5, 2), 0.5);
-assert.equal(subtract(7, 2), 5);
-assert.equal(subtract(2, 7), -5);
-assert.throws(() => add(Infinity, 1), RangeError);
-assert.throws(() => subtract(1, NaN), RangeError);
+function run(id, args) {
+  const operation = operations.find((entry) => entry.id === id);
+  assert.ok(operation, 'Missing operation: ' + id);
+  return evaluate(operation, args);
+}
+
+assert.deepEqual(run('add', [7, 2]), { result: 9 });
+assert.deepEqual(run('add', [-1.5, 2]), { result: 0.5 });
+assert.deepEqual(run('subtract', [7, 2]), { result: 5 });
+assert.deepEqual(run('subtract', [2, 7]), { result: -5 });
+assert.equal(run('add', [Infinity, 1]).kind, 'input');
+assert.equal(run('divide', [1, 0]).kind, 'operation');
+assert.deepEqual(run('dot', [[1, 2], [3, 4]]), { result: 11 });
 
 console.log('All core checks passed.');
 JS
 ~~~
 
-If every check passes, you will see **All core checks passed.** If one fails, Node reports the failing assertion. The reversed subtraction confirms that operand order matters; the last two checks verify that incorrect operands are rejected.
+The reversed subtraction verifies operand order. The rejected inputs distinguish a general input error from an operation-specific rule. The dot product shows that the same evaluator also checks vectors.
 
-The core is now ready for the next lesson: a CLI that imports these functions rather than reimplementing them.
-
-[Tutorial index](../index.md)
+[Next: Use the core from the terminal](../cli/04-cli.md) · [Tutorial index](../index.md)

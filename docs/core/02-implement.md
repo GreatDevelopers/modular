@@ -1,6 +1,6 @@
 # 2. Build the arithmetic core
 
-This is the first version of the core. If following the tutorial from scratch, start with the code below. In the finished project, [src/core.ts](../../src/core.ts) re-exports these functions from the [runtime registry](../../core/operations.mjs), introduced in [lesson 8](08-registry.md).
+This historical example shows the first implementation, before interfaces shared an operation catalog. Read it to understand the boundary between arithmetic and input/output; do not create this file in the current checkout. The current core uses [one file per operation](../../src/core/operations/), a shared [evaluator](../../src/core/evaluate.ts), and a [generated catalog](08-registry.md).
 
 ~~~typescript
 /** Adds two finite numbers. */
