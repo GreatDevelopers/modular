@@ -1,17 +1,14 @@
-# 6. Use the core in a browser
+# 6. Compare the local and API-backed web GUIs
 
-The [web page](../../web/index.html) builds its inputs and operation list from the runtime core. Its [browser module](../../src/web.ts) reads the fields as numbers and calls the same core as the CLI and API.
+Keep the server from [the API lesson](../api/05-api.md) running. Open either calculator in your browser, using the same port as in that lesson.
 
-From the project directory in Ubuntu:
+| Mode | Address | Where calculation runs |
+| --- | --- | --- |
+| Local calculator | [http://127.0.0.1:3000/](http://127.0.0.1:3000/) | In the browser, using the compiled core and generated catalog. |
+| API calculator | [http://127.0.0.1:3000/?mode=api](http://127.0.0.1:3000/?mode=api) | On the server. The page reads `GET /operations` and submits to `POST /calculate`. |
 
-~~~bash
-npm run build && node dist/api.js
-~~~
+In both modes, select **Subtract** first so the GUI can generate its fields. Enter **10** and **2.5**, then click **Calculate**. Both modes show **7.5**.
 
-Open http://127.0.0.1:3000/ in your browser. If that port is in use, run `PORT=3001 node dist/api.js` after compiling and open http://127.0.0.1:3001/ instead.
+Open the browser's **Network** panel and calculate again. API mode sends a calculation request; local mode does not. The next lesson shows how the local calculator can also reload offline.
 
-Enter **10** and **2.5**. Select **Subtract** and click **Calculate** to see **7.5**. Select **Add** to get **12.5**.
-
-The server delivers the HTML and compiled JavaScript. The browser imports the arithmetic module and calculates locally without calling the HTTP API. Use the browser's Network panel to confirm that calculating in local mode sends no calculation request. Next, [learn how the PWA caches those files for offline reloads](07-pwa.md).
-
-[Previous: Call the core over HTTP](../api/05-api.md) · [Tutorial index](../index.md)
+[Previous: Call the core over HTTP](../api/05-api.md) · [Next: Install and use offline](07-pwa.md) · [Tutorial index](../index.md)

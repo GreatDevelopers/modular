@@ -1,19 +1,18 @@
 # 4. Use the core from the terminal
 
-The [CLI](../../src/cli.ts) reads an operation and two operands. It converts terminal text to numbers, then calls the core and prints the result. No server is needed.
+The CLI reads the generated catalog for operation names and help. It parses terminal arguments, calls the core, and prints the result. No server is needed.
 
-## Compile and run in Ubuntu
+From the built checkout:
 
 ~~~bash
-cd ~/GitHub/modular
-npm run build
-node dist/cli.js add 7 2
+node dist/cli.js help
+node dist/cli.js help divide
 node dist/cli.js subtract 7 2
-node dist/cli.js subtract -2 7
+node dist/cli.js dot '[1,2]' '[3,4]'
 ~~~
 
-The three commands print 9, 5, and -9. Try `node dist/cli.js --help` for usage, or `node dist/cli.js add hello 2` to see an input error. Invalid commands and operands exit with a nonzero status.
+The first command lists the available operations. The second shows division's arguments and an example. The calculations print **5** and **11**. Quote vector arguments so the shell passes each JSON array as one argument.
 
-The CLI imports the generated catalog from the core. See [adding operations with one file and a build](../core/08-registry.md) for the extension workflow. The CLI handles arguments and output; the core still owns the arithmetic.
+Try `node dist/cli.js divide 2 0`. The core rejects the divisor; the CLI prints the error with division help and exits with a nonzero status.
 
-[Previous: Compile and test the core](../core/03-verify.md) · [Tutorial index](../index.md)
+[Previous: Verify the core](../core/03-verify.md) · [Next: Call the core over HTTP](../api/05-api.md) · [Tutorial index](../index.md)

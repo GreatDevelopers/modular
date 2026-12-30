@@ -1,29 +1,25 @@
-# 2. Build the arithmetic core
+# 2. Understand the arithmetic core
 
-This historical example shows the first implementation, before interfaces shared an operation catalog. Read it to understand the boundary between arithmetic and input/output; do not create this file in the current checkout. The current core uses [one file per operation](../../src/core/operations/), a shared [evaluator](../../src/core/evaluate.ts), and a [generated catalog](08-registry.md).
+Open `src/core/operations/add.ts` in your checkout. Each operation lives in its own TypeScript file and exports both the calculation and the information the interfaces need to use it:
 
 ~~~typescript
-/** Adds two finite numbers. */
-export function add(a: number, b: number): number {
-  requireFiniteOperands(a, b);
-  return a + b;
-}
+import { defineOperation } from '../contract.js';
 
-/** Subtracts the second number from the first. */
-export function subtract(a: number, b: number): number {
-  requireFiniteOperands(a, b);
-  return a - b;
-}
-
-function requireFiniteOperands(a: number, b: number): void {
-  if (!Number.isFinite(a) || !Number.isFinite(b)) {
-    throw new RangeError('Both operands must be finite numbers.');
-  }
-}
+export default defineOperation({
+  id: 'add',
+  label: 'Add',
+  description: 'Adds two numbers.',
+  inputs: [{ name: 'a', kind: 'number' }, { name: 'b', kind: 'number' }],
+  output: 'number',
+  example: [7, 2],
+  run: (a, b) => a + b,
+});
 ~~~
 
-Only `add` and `subtract` are exported. Both use the same private validation function, which rejects non-finite operands such as `NaN` and `Infinity`. TypeScript checks types at compile time; the validation still matters when compiled JavaScript runs.
+The ID is what the CLI and API accept. The label, input shapes, and example let the interfaces generate forms and help. The import ends in `.js` because Node and the browser load the compiled module.
 
-Notice what is missing: no command-line arguments, JSON, browser events, or printed output. Each future interface will convert its input into numbers before calling the core. Keeping those concerns separate lets us test the math without running any interface.
+The TypeScript contract checks how the operation is defined. At runtime, the shared evaluator checks actual argument counts, finite numbers, vectors, and result types. Individual operations handle their own rules: division rejects a zero divisor, and dot product requires vectors of equal length. The core knows nothing about terminal arguments, HTTP requests, or browser controls.
 
-[Next: Compile and test](03-verify.md) · [Tutorial index](../index.md)
+> **Design comparison:** The first TinyCalc also separated arithmetic from its interfaces, but each interface listed Add and Subtract separately. The generated catalog removes that duplication without moving interface code into the core.
+
+[Previous: Set up and build](01-setup.md) · [Next: Verify the core](03-verify.md) · [Tutorial index](../index.md)

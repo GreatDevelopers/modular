@@ -1,37 +1,21 @@
-# 1. Set up the TypeScript project
+# 1. Set up and build the project
 
-Use an Ubuntu terminal with Node.js and npm available. This project has been built with Linux Node.js v20.20.0.
+Use an Ubuntu terminal from the root of your TinyCalc checkout. The project has been tested with Node.js v20.20.0.
 
 ~~~bash
-cd ~/GitHub/modular
 node -v
-which node
+npm ci
+npm run build
 ~~~
 
-If the project files already exist, run **npm ci** to install the dependencies from the checked-in lockfile, then run `npm run build` and continue to the next lesson. The build discovers operation source files before invoking TypeScript. If you are recreating the project in an empty directory, run these commands from that directory instead:
+The checkout already includes the package and compiler configuration. You do not need to run `npm init` or `npx tsc --init`.
 
-~~~bash
-mkdir -p src
-npm init -y
-npm install -D typescript @types/node
-npm pkg set type=module
-npx tsc --init
-~~~
+## What does the build do?
 
-In the generated tsconfig.json, set these entries inside the existing compilerOptions object; keep the other generated settings:
+1. The `build` script in `package.json` runs `tsc -p tsconfig.build.json && node .build/build.js`.
+2. The compiled build script discovers operation files and generates `src/core/catalog.generated.ts`.
+3. The script compiles the app and the service worker with their respective TypeScript configurations, validates the catalog, and assembles the release in `dist/`.
 
-~~~json
-{
-  "rootDir": "./src",
-  "outDir": "./dist",
-  "module": "nodenext",
-  "strict": true,
-  "verbatimModuleSyntax": true
-}
-~~~
+Use `npm run build`, not a separate `npx tsc`. The compiler alone does not discover operations or package the offline assets. Developers maintain the source and configuration, not the generated catalog or release.
 
-The source goes in src; the compiler writes JavaScript to dist. Keep package.json, package-lock.json, and tsconfig.json in Git, but not node_modules or dist.
-
-**Why set the package type?** With NodeNext, TypeScript uses the package type to decide how to interpret ordinary .ts files. Setting the package to ES modules lets the core use top-level exports. If you get TS1287, check that package.json contains the top-level entry `"type": "module"` rather than changing the core to CommonJS.
-
-[Next: Build the arithmetic core](02-implement.md) · [Tutorial index](../index.md)
+[Next: Understand the arithmetic core](02-implement.md) · [Tutorial index](../index.md)

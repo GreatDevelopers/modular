@@ -1,16 +1,12 @@
 # 7. Install TinyCalc and use it offline
 
-The PWA is the same calculator, not a separate interface. The [manifest](../../web/manifest.webmanifest) provides the app name, icons, and standalone display mode. The [service worker](../../src/sw.ts) caches the HTML and JavaScript so the browser can reopen TinyCalc offline.
+The PWA is the local calculator, not a separate mode. The manifest in `web/manifest.webmanifest` describes the app and its icons. The service worker in `src/sw.ts` caches the browser release, including the compiled operation modules. API responses are not cached.
 
-## Try it in Chrome
+1. With the server running, open the [Local calculator](http://127.0.0.1:3000/). Use the same port throughout if you changed it.
+2. While online, open DevTools → **Application → Service Workers** and wait for the worker to activate. Use Chrome's install action if you want to open TinyCalc as an app.
+3. In DevTools → **Network**, select **Offline** and reload normally. Select **Subtract**, enter **10** and **2.5**, and click **Calculate**. You should still get **7.5**.
+4. Restore the online setting before continuing.
 
-1. Run `npm run build && node dist/api.js` in Ubuntu, then open http://127.0.0.1:3000/. Use the same port throughout if you set `PORT`.
-2. While online, open DevTools → **Application → Service Workers** and wait for the worker to activate. Install TinyCalc from Chrome's install action if available.
-3. In DevTools → **Network**, select **Offline**, then reload normally. Select **Subtract**, enter **10** and **2.5**, and click **Calculate**. You should still get **7.5**.
-4. Switch the network setting back to **Online** when finished.
+After rebuilding, restart the server to publish the new release. The build versions the worker and its offline assets automatically. Once the browser has downloaded the new release, **Update available** lets you activate it and reload. The previous cached release remains usable in the meantime.
 
-The first visit needs the server. After caching, calculation stays in the browser; the HTTP API is not cached and still needs the server. Use localhost for development or HTTPS when hosting remotely.
-
-A build automatically versions the service worker from the complete offline asset set. When **Update available** appears, click it to activate the new cache and reload the app. If upgrading from the original version with no update button, close all TinyCalc tabs and windows, then reopen the app.
-
-[Previous: Use the core in a browser](06-web.md) · [Tutorial index](../index.md)
+[Previous: Compare the browser modes](06-web.md) · [Next: Add one operation file](../core/08-registry.md) · [Tutorial index](../index.md)

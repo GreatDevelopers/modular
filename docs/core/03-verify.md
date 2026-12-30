@@ -1,10 +1,9 @@
-# 3. Compile and test the core
+# 3. Verify the core independently
 
-From the project directory, build the TypeScript and test the compiled evaluator directly. No server, terminal adapter, or browser is needed.
+From the project root, verify the compiled evaluator. If you have changed source files since setup, run `npm run build` first. No server or browser is needed.
 
 ~~~bash
-cd ~/GitHub/modular
-npm run build && node --input-type=module <<'JS'
+node --input-type=module <<'JS'
 import assert from 'node:assert/strict';
 import { operations } from './dist/core/catalog.generated.js';
 import { evaluate } from './dist/core/evaluate.js';
@@ -29,4 +28,4 @@ JS
 
 The reversed subtraction verifies operand order. The rejected inputs distinguish a general input error from an operation-specific rule. The dot product shows that the same evaluator also checks vectors.
 
-[Next: Use the core from the terminal](../cli/04-cli.md) · [Tutorial index](../index.md)
+[Previous: Understand the arithmetic core](02-implement.md) · [Next: Use the core from the terminal](../cli/04-cli.md) · [Tutorial index](../index.md)
