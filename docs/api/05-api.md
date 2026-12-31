@@ -35,4 +35,4 @@ Invalid arguments return `400`; an operation rule such as division by zero retur
 
 Keep the server running for the next two lessons. Stop it with **Ctrl+C** when finished.
 
-[Previous: Use the core from the terminal](../cli/04-cli.md) · [Next: Compare the browser modes](../web/06-web.md) · [Tutorial index](../index.md)
+[Previous: Use the core from the terminal](../cli/04-cli.md) · [Next: Compare the browser modes](../web/06-web.md) · [TypeScript track](../typescript/index.md)

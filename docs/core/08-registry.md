@@ -41,4 +41,6 @@ Use a unique ID and declare each input and the output as a finite number or a ve
 
 No other source file changes when an operation is added or removed. The build is necessary: it creates the new catalog and a complete release, and an already-running API serves the release it started with.
 
-[Previous: Install TinyCalc and use it offline](../web/07-pwa.md) · [Tutorial index](../index.md)
+**Conclusion:** The same TypeScript operation definition drives the CLI help, API catalog, and browser form. A rebuild and server restart publish a new release; the local PWA applies it as an update.
+
+[Previous: Install TinyCalc and use it offline](../web/07-pwa.md) · [TypeScript track](../typescript/index.md)

@@ -2,7 +2,8 @@
   "name": "modular",
   "version": "1.0.0",
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node .build/build.js"
+    "build": "tsc -p tsconfig.build.json && node .build/build.js",
+    "build:cpp-web": "tsc -p tsconfig.build.json && node .build/build.js --cpp-wasm"
   },
   "keywords": [],
   "author": "",

@@ -1,6 +1,6 @@
 # 1. Set up and build the project
 
-Use an Ubuntu terminal from the root of your TinyCalc checkout. The project has been tested with Node.js v20.20.0.
+Use an Ubuntu terminal from the root of your TinyCalc checkout. The project has been tested with Node.js v20.20.0. If you already use nvm, run `nvm install 20.20.0` and `nvm use 20.20.0` before installing the project dependencies.
 
 ~~~bash
 node -v
@@ -18,4 +18,4 @@ The checkout already includes the package and compiler configuration. You do not
 
 Use `npm run build`, not a separate `npx tsc`. The compiler alone does not discover operations or package the offline assets. Developers maintain the source and configuration, not the generated catalog or release.
 
-[Next: Understand the arithmetic core](02-implement.md) · [Tutorial index](../index.md)
+[Next: Understand the arithmetic core](02-implement.md) · [TypeScript track](../typescript/index.md)

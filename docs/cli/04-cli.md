@@ -15,4 +15,4 @@ The first command lists the available operations. The second shows division's ar
 
 Try `node dist/cli.js divide 2 0`. The core rejects the divisor; the CLI prints the error with division help and exits with a nonzero status.
 
-[Previous: Verify the core](../core/03-verify.md) · [Next: Call the core over HTTP](../api/05-api.md) · [Tutorial index](../index.md)
+[Previous: Verify the core](../core/03-verify.md) · [Next: Call the core over HTTP](../api/05-api.md) · [TypeScript track](../typescript/index.md)

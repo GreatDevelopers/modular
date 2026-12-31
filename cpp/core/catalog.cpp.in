@@ -1,0 +1,12 @@
+#include "operation.hpp"
+
+namespace tinycalc {
+
+@factory_declarations@
+const std::vector<Operation>& catalog() {
+    static const auto operations = validate_catalog({
+@factory_calls@    });
+    return operations;
+}
+
+} // namespace tinycalc

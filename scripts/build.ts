@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cp, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -57,7 +57,7 @@ async function validateCatalog(stage: string): Promise<void> {
   }
 }
 
-async function makeWebRelease(stage: string): Promise<void> {
+async function makeWebRelease(stage: string, wasm: string | undefined): Promise<string[]> {
   await cp(join(root, 'web'), join(stage, 'assets'), { recursive: true });
   const routes = [
     { path: '/', file: 'assets/index.html', contentType: 'text/html; charset=utf-8' },
@@ -67,12 +67,23 @@ async function makeWebRelease(stage: string): Promise<void> {
     { path: '/icon-192.png', file: 'assets/icon-192.png', contentType: 'image/png' },
     { path: '/icon-512.png', file: 'assets/icon-512.png', contentType: 'image/png' },
   ];
-  const coreFiles = (await readdir(join(stage, 'core'), { recursive: true }))
-    .filter((file) => file.endsWith('.js')).sort();
-  for (const file of coreFiles) {
-    const asset = 'core/' + file.replaceAll('\\', '/');
-    routes.push({ path: '/' + asset, file: asset, contentType: jsType });
+  if (wasm) {
+    await cp(join(wasm, 'tinycalc.mjs'), join(stage, 'tinycalc.mjs'));
+    await cp(join(wasm, 'tinycalc.wasm'), join(stage, 'tinycalc.wasm'));
+    await rename(join(stage, 'local-wasm.js'), join(stage, 'local.js'));
+    routes.push(
+      { path: '/tinycalc.mjs', file: 'tinycalc.mjs', contentType: jsType },
+      { path: '/tinycalc.wasm', file: 'tinycalc.wasm', contentType: 'application/wasm' },
+    );
+  } else {
+    const coreFiles = (await readdir(join(stage, 'core'), { recursive: true }))
+      .filter((file) => file.endsWith('.js')).sort();
+    for (const file of coreFiles) {
+      const asset = 'core/' + file.replaceAll('\\', '/');
+      routes.push({ path: '/' + asset, file: asset, contentType: jsType });
+    }
   }
+  routes.push({ path: '/local.js', file: 'local.js', contentType: jsType });
 
   const precache = Object.fromEntries(await Promise.all(routes.map(async ({ path, file }) => {
     const bytes = await readFile(join(stage, file));
@@ -85,10 +96,10 @@ async function makeWebRelease(stage: string): Promise<void> {
     ';\nconst precache = ' + JSON.stringify(precache) + ';\n' + workerSource);
   routes.push({ path: '/sw.js', file: 'sw.js', contentType: jsType });
   await writeFile(join(stage, 'web-assets.json'), JSON.stringify(routes));
+  return ['web-assets.json', ...routes.map(({ file }) => file)];
 }
 
-async function publish(stage: string, scratch: string): Promise<void> {
-  const dist = join(root, 'dist');
+async function publish(stage: string, scratch: string, dist: string): Promise<void> {
   const backup = join(scratch, 'previous');
   let previous = false;
   try {
@@ -106,17 +117,34 @@ async function publish(stage: string, scratch: string): Promise<void> {
   }
 }
 
+const [mode, buildDir, ...extra] = process.argv.slice(2);
+if (mode !== undefined && (mode !== '--cpp-wasm' || !buildDir || extra.length > 0)) {
+  throw new Error('Usage: npm run build or npm run build:cpp-web -- <CMake Wasm build directory>');
+}
+const wasm = buildDir ? resolve(buildDir) : undefined;
+
 await generateCatalog();
-const scratch = await mkdtemp(join(root, '.build/release-'));
+const scratch = await mkdtemp(join(wasm ?? join(root, '.build'), 'release-'));
 const stage = join(scratch, 'next');
 try {
   await mkdir(stage);
   compile('tsconfig.json', stage);
   compile('tsconfig.worker.json', stage);
-  await validateCatalog(stage);
-  await makeWebRelease(stage);
-  await publish(stage, scratch);
-  console.log('TinyCalc built successfully.');
+  if (!wasm) await validateCatalog(stage);
+  const webFiles = await makeWebRelease(stage, wasm);
+  if (wasm) {
+    // The C++ release contains only browser assets, not the compiled TypeScript CLI or core.
+    const browser = join(scratch, 'browser');
+    for (const file of webFiles) {
+      const target = join(browser, file);
+      await mkdir(dirname(target), { recursive: true });
+      await cp(join(stage, file), target);
+    }
+    await publish(browser, scratch, join(wasm, 'tinycalc-web'));
+  } else {
+    await publish(stage, scratch, join(root, 'dist'));
+  }
+  console.log(wasm ? 'TinyCalc C++ browser release built successfully.' : 'TinyCalc built successfully.');
 } finally {
   await rm(scratch, { recursive: true, force: true });
 }

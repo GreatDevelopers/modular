@@ -1,4 +1,4 @@
-import type { Operation, OperationInfo, Value } from './core/contract.js';
+import type { OperationInfo, Value } from './core/contract.js';
 
 const form = document.querySelector<HTMLFormElement>('#calculator');
 const select = document.querySelector<HTMLSelectElement>('#operation');
@@ -20,10 +20,7 @@ async function initialize(
   help: HTMLElement, output: HTMLOutputElement,
 ): Promise<void> {
   // API mode never downloads the browser's operation modules.
-  const local = apiMode ? undefined : {
-    catalog: (await import('./core/catalog.generated.js')).operations,
-    evaluate: (await import('./core/evaluate.js')).evaluate,
-  };
+  const local = apiMode ? undefined : await (await import('./local.js')).loadLocal();
   let catalog: readonly OperationInfo[];
   if (local) {
     catalog = local.catalog;
@@ -77,7 +74,7 @@ async function initialize(
       });
       let outcome: { error: string } | { result: Value };
       if (local) {
-        outcome = local.evaluate(operation as Operation, args);
+        outcome = local.calculate(operation.id, args);
       } else {
         const response = await fetch('/calculate', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -106,9 +103,10 @@ initialize(form, select, fields, help, output).catch(() => {
 if ('serviceWorker' in navigator) {
   const updateButton = update;
   const workers = navigator.serviceWorker;
-  const hadController = Boolean(workers.controller);
+  let hadController = Boolean(workers.controller);
   workers.addEventListener('controllerchange', () => {
     if (hadController) location.reload();
+    hadController = Boolean(workers.controller);
   });
   workers.register('/sw.js', { type: 'module' }).then((registration) => {
     function showUpdate() {

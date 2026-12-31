@@ -22,4 +22,4 @@ The TypeScript contract checks how the operation is defined. At runtime, the sha
 
 > **Design comparison:** The first TinyCalc also separated arithmetic from its interfaces, but each interface listed Add and Subtract separately. The generated catalog removes that duplication without moving interface code into the core.
 
-[Previous: Set up and build](01-setup.md) · [Next: Verify the core](03-verify.md) · [Tutorial index](../index.md)
+[Previous: Set up and build](01-setup.md) · [Next: Verify the core](03-verify.md) · [TypeScript track](../typescript/index.md)

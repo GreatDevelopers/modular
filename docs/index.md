@@ -1,16 +1,13 @@
-# TinyCalc: Learning modular design
+# TinyCalc: Learn modular design
 
-TinyCalc uses one arithmetic core for the CLI, HTTP API, and web GUI. Addition, subtraction, division, and dot product each live in one TypeScript file. The build discovers those files and generates a catalog that supplies operation choices, inputs, and help. Each interface handles its own input and output.
+TinyCalc uses a simple calculator to show how one core can serve several interfaces. **Adding an operation should not require rewriting the CLI, the HTTP API, or the web form.**
 
-## Follow the tutorial
+## Choose a tutorial
 
-These lessons use the **current checkout**. Follow them in order; you do not need to recreate or delete files from earlier versions.
+1. [TypeScript](typescript/index.md) — Build and explore the original implementation: CLI, HTTP API, browser calculator, and offline PWA.
+2. [C++](cpp/index.md) — Start with a native C++ build; continue to a native HTTP API and the same C++ core running in the browser as WebAssembly.
+3. [Python](python/index.md) — Build a small, runnable core and CLI exercise using the standard library. This is a tutorial exercise, not a full Python port.
 
-1. [Set up and build the project](core/01-setup.md).
-2. [Understand the arithmetic core](core/02-implement.md).
-3. [Verify the core independently](core/03-verify.md).
-4. [Use the core from the terminal](cli/04-cli.md).
-5. [Call the core over HTTP](api/05-api.md).
-6. [Compare the local and API-backed web GUIs](web/06-web.md).
-7. [Install TinyCalc and use it offline](web/07-pwa.md).
-8. [Add one operation file, then rebuild](core/08-registry.md).
+Start directly with the language you know. Each track gives its own setup and test commands. The [shared design lesson](common/design.md) explains what applies across languages; relevant steps link to shared exercises as you go.
+
+Run the examples in your own terminal. The browser URLs point to the calculator running on your computer, not to the site hosting this tutorial.

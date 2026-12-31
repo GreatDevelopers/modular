@@ -28,4 +28,4 @@ JS
 
 The reversed subtraction verifies operand order. The rejected inputs distinguish a general input error from an operation-specific rule. The dot product shows that the same evaluator also checks vectors.
 
-[Previous: Understand the arithmetic core](02-implement.md) · [Next: Use the core from the terminal](../cli/04-cli.md) · [Tutorial index](../index.md)
+[Previous: Understand the arithmetic core](02-implement.md) · [Next: Use the core from the terminal](../cli/04-cli.md) · [TypeScript track](../typescript/index.md)
